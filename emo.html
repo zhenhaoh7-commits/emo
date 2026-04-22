@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今日心情開心與煩躁</title>
+    <style>
+        /* --- 基礎設定 & 變數 --- */
+        :root {
+            --primary: #6c5ce7; /* 優雅的紫色 */
+            --primary-light: #a29bfe;
+            --bg-start: #e0c3fc; /* 柔和漸層藍紫 */
+            --bg-end: #8ec5fc;
+            --text-main: #2d3436;
+            --text-sub: #636e72;
+            --card-bg: rgba(255, 255, 255, 0.9); /* 用於毛玻璃 */
+            --border-color: rgba(255, 255, 255, 0.5);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-md: 0 10px 30px rgba(108, 92, 231, 0.15); /* 帶有主題色的陰影 */
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* 流暢的動畫曲線 */
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none; /* 移除預設外框，改用自定義 focus */
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Helvetica Neue', 'Helvetica', 'Microsoft JhengHei', sans-serif;
+            background-image: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            background-attachment: fixed; /* 背景固定，滑動時更有層次 */
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        /* --- 主卡片 (Container) --- */
+        .mood-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px); /* ✅ 毛玻璃核心效果 */
+            -webkit-backdrop-filter: blur(10px);
+            padding: 50px 40px;
+            border-radius: 30px; /* 超圓潤邊角 */
+            border: 1px solid var(--border-color); /* 半透明邊框增加精緻度 */
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 650px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 卡片上方的装饰线条 */
+        .mood-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, var(--primary-light), var(--primary));
+        }
+
+        .mood-card h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-sub);
+            margin-bottom: 40px;
+            font-size: 16px;
+        }
+
+        /* --- 表單群組樣式 --- */
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .group-title {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            padding-left: 5px;
+            border-left: 3px solid var(--primary-light); /* 標題左側小飾條 */
+        }
+
+        /* --- 1. 心情圖示 Grid (美化核心) --- */
+        .mood-selector {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .mood-selector input[type="radio"] {
+            display: none; /* 隱藏預設 radio */
+        }
+
+        .mood-selector label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid transparent;
+            border-radius: 20px;
+            padding: 20px 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mood-selector label:hover {
+            background: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* 選中時的狀態 */
+        .mood-selector input[type="radio"]:checked + label {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 8px 20px rgba(108, 92, 231, 0.2);
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .mood-emoji {
+            font-size: 40px; /* 大圖示 */
+            margin-bottom: 8px;
+            /* 讓 emoji 也有淡入淡出感 */
+            transition: transform 0.3s ease;
+        }
+
+        .mood-selector input[type="radio"]:checked + label .mood-emoji {
+            transform: scale(1.1);
+        }
+
+        .mood-name {
+            font-size: 13px;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+        
+        .mood-selector input[type="radio"]:checked + label .mood-name {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* --- 2. 情緒標籤 Checkbox (現代感) --- */
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tag-container input[type="checkbox"] { display: none; }
+
+        .tag-container label {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: var(--text-sub);
+            padding: 8px 18px;
+            border-radius: 50px; /* 膠囊形 */
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tag-container label:hover {
+            border-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .tag-container input[type="checkbox"]:checked + label {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            box-shadow: 0 3px 10px rgba(108, 92, 231, 0.3);
+        }
+
+        /* --- 3. 數值拉條 Slider (優化外觀) --- */
+        .slider-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.5);
+            padding: 15px 20px;
+            border-radius: 15px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none; /* 移除預設樣式 */
+            width: 70%;
+            height: 6px;
+            background: #dfe6e9;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* 滑塊樣式 (Chrome/Safari) */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: var(--primary-light);
+        }
+
+        .energy-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            width: 40px;
+            text-align: right;
+        }
+
+        /* --- 4. 文字區域 TextArea (焦點美化) --- */
+        textarea {
+            width: 100%;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 15px;
+            color: var(--text-main);
+            background: rgba(255,255,255,0.8);
+            resize: vertical; /* 只允許垂直縮放 */
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-light);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1); /* 高級的 Focus Ring */
+        }
+
+        /* --- 5. 提交按鈕 --- */
+        .btn-save {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            width: 100%;
+            border-radius: 15px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.3);
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .btn-save:hover {
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-save:active {
+            transform: translateY(1px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mood-card">
+        <h1>心 靈 寫 真</h1>
+        <p class="subtitle">紀錄當下，與昨天的自己對話</p>
+        
+        <form>
+            <div class="form-group">
+                <span class="group-title">此刻的心情氣候</span>
+                <div class="mood-selector">
+                    <input type="radio" name="main_mood" id="m1"><label for="m1"><span class="mood-emoji">😆</span><span class="mood-name">超棒</span></label>
+                    <input type="radio" name="main_mood" id="m2"><label for="m2"><span class="mood-emoji">🙂</span><span class="mood-name">不錯</span></label>
+                    <input type="radio" name="main_mood" id="m3"><label for="m3"><span class="mood-emoji">😐</span><span class="mood-name">還好</span></label>
+                    <input type="radio" name="main_mood" id="m4"><label for="m4"><span class="mood-emoji">😔</span><span class="mood-name">低落</span></label>
+                    <input type="radio" name="main_mood" id="m5"><label for="m5"><span class="mood-emoji">😡</span><span class="mood-name">生氣</span></label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <span class="group-title">情緒關鍵字</span>
+                <div class="tag-container">
+                    <div class="tag-item"><input type="checkbox" id="t1"><label for="t1">#平和</label></div>
+                    <div class="tag-item"><input type="checkbox" id="t2"><label for="t2">#充滿動力</label></div>
+                    <div class="tag-item"><input type="checkbox" id="t3"><label for="t3">#有一點累</label></div>
+                    <div class="tag-item"><input type="checkbox" id="t4"><label for="t4">#焦慮</label></div>
+                    <div class="tag-item"><input type="checkbox" id="t5"><label for="t5">#期待週末</label></div>
+                    <div class="tag-item"><input type="checkbox" id="t6"><label for="t6">#學習中</label></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <span class="group-title">社交能量剩餘</span>
+                <div class="slider-group">
+                    <span>Low</span>
+                    <input type="range" min="0" max="100" value="70" oninput="document.getElementById('energyVal').innerText = this.value">
+                    <span id="energyVal" class="energy-value">70</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <span class="group-title">想對自己說的話</span>
+                <textarea rows="4" placeholder="在這裡留下一點紀錄，哪怕只是碎碎念..."></textarea>
+            </div>
+
+            <button type="button" class="btn-save" onclick="alert('心情已溫柔封存 💌')">完成紀錄</button>
+        </form>
+    </div>
+
+</body>
+</html>
